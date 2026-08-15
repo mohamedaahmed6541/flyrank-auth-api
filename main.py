@@ -37,3 +37,18 @@ def login(body: AuthBody):
         return {"access_token": res.session.access_token, "refresh_token": res.session.refresh_token}
     except Exception:
         raise HTTPException(status_code=401, detail="Invalid login credentials")
+    
+    
+from fastapi import Request, Response
+
+@app.get("/public/info")
+def public_info():
+    return {"message": "Welcome stranger! This info is public."}
+
+@app.get("/protected/profile")
+def profile(request: Request):
+    auth_header = request.headers.get("Authorization")
+    if not auth_header or not auth_header.startswith("Bearer ") or len(auth_header.split(" ")) < 2:
+        raise HTTPException(status_code=401, detail="Access token required")
+    token = auth_header.split(" ")[1]
+    return {"message": "token received, not verified yet"}
